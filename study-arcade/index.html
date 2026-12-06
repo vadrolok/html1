@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<title>STUDY ARCADE — Focus Station</title>
+<style>
+:root{--bg:#10151d;--panel:#1b2430;--panel2:#222e3b;--ink:#edf2f7;--muted:#9aa8b7;--line:#354454;--lime:#c9f26b;--cyan:#73dce8;--orange:#ffb86b;--red:#ff7373;--shadow:#080c11}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2a3948 0%,var(--bg) 55%);color:var(--ink);font:15px/1.5 "Trebuchet MS",Verdana,sans-serif;display:flex;justify-content:center;padding:26px 15px 44px}
+button,input{font:inherit}button{cursor:pointer}
+.shell{width:min(100%,980px)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:2px solid var(--lime);color:var(--lime);display:grid;place-items:center;font-weight:900;box-shadow:3px 3px 0 #52632f;letter-spacing:-2px}
+.brand h1{font-size:17px;letter-spacing:2px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
+.status{font-size:11px;color:var(--lime);border:1px solid #52633b;padding:6px 10px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(255px,.85fr);gap:16px}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);box-shadow:0 8px 0 var(--shadow),0 12px 28px #0005;padding:20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.panel-head h2{font-size:12px;letter-spacing:2px;margin:0;color:var(--cyan);font-weight:700}.tag{font-size:10px;color:var(--muted);letter-spacing:1px}
+.timer-panel{min-height:440px;display:flex;flex-direction:column}
+.mode{display:flex;gap:8px;justify-content:center;margin:0 0 20px}
+.mode button,.duration button{border:1px solid var(--line);background:#121923;color:var(--muted);padding:8px 13px;font-size:11px;letter-spacing:1px}
+.mode button.active,.duration button.active{color:var(--lime);border-color:var(--lime);background:#293722;box-shadow:inset 0 0 0 1px #607a38}
+.clock-wrap{position:relative;width:230px;height:230px;margin:2px auto 20px;display:grid;place-items:center}
+svg.progress{position:absolute;inset:0;transform:rotate(-90deg)}.track{fill:none;stroke:#344250;stroke-width:7}.arc{fill:none;stroke:var(--lime);stroke-width:7;stroke-linecap:square;stroke-dasharray:628;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
+.clock{font:700 52px/1 "Courier New",monospace;letter-spacing:-3px;font-variant-numeric:tabular-nums}.clock-caption{color:var(--muted);font-size:10px;letter-spacing:3px;text-align:center;margin-top:9px}
+.duration-label{text-align:center;color:var(--muted);font-size:10px;letter-spacing:2px;margin-bottom:9px}.duration{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.duration button{min-width:44px;padding:7px 10px}
+.actions{display:flex;gap:9px;justify-content:center;margin-top:auto;padding-top:22px}
+.btn{border:0;padding:11px 22px;font-size:12px;letter-spacing:1.5px;font-weight:bold;min-width:112px}
+.primary{background:var(--lime);color:#17200c;box-shadow:0 4px 0 #718b3d}.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #718b3d}
+.secondary{background:#303d4b;color:var(--ink);border:1px solid #526171}.quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.side{display:flex;flex-direction:column;gap:16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#151d27;border:1px solid var(--line);padding:13px}.stat strong{font:700 25px "Courier New",monospace;color:var(--lime);display:block}.stat span{font-size:9px;letter-spacing:1.4px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin:12px 0 0}
+.mission{display:flex;justify-content:space-between;gap:12px;font-size:12px}.mission strong{color:var(--orange);font-weight:600}
+.history{margin-top:16px}.history-list{display:flex;flex-direction:column;gap:0;max-height:265px;overflow:auto}
+.entry{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #34404b;font-size:11px}.entry span{color:var(--muted)}.entry b{font-weight:600}.empty{color:var(--muted);font-size:12px;padding:16px 0;text-align:center}
+.footer{margin-top:22px;text-align:center;color:#718090;font-size:10px;letter-spacing:1px}.footer b{color:var(--lime);font-weight:normal}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#263523;border:1px solid #718b3d;color:var(--lime);padding:10px 16px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:700px){body{padding:17px 12px 32px}.grid{grid-template-columns:1fr}.timer-panel{min-height:420px}.side{display:grid;grid-template-columns:1fr 1fr;align-items:start}.side .history-panel{grid-column:1/-1}.panel{padding:17px}.topbar{margin-bottom:14px}}
+@media(max-width:390px){.side{grid-template-columns:1fr}.side .history-panel{grid-column:auto}.clock-wrap{width:205px;height:205px}.clock{font-size:46px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="topbar">
+ <div class="brand"><div class="mark">SA</div><div><h1>STUDY ARCADE</h1><small>FOCUS STATION · PLAYER 01</small></div></div>
+ <div class="status" id="status">● READY TO PLAY</div>
+</header>
+<div class="grid">
+ <section class="panel timer-panel">
+  <div class="panel-head"><h2>01 / FOCUS SESSION</h2><span class="tag">INSERT COIN? NO. JUST BEGIN.</span></div>
+  <div class="mode"><button class="active" id="studyMode">STUDY</button><button id="breakMode">BREAK</button></div>
+  <div class="clock-wrap">
+   <svg class="progress" viewBox="0 0 220 220" aria-hidden="true"><circle class="track" cx="110" cy="110" r="100"></circle><circle class="arc" id="arc" cx="110" cy="110" r="100"></circle></svg>
+   <div><div class="clock" id="clock">25:00</div><div class="clock-caption" id="clockCaption">TIME TO FOCUS</div></div>
+  </div>
+  <div class="duration-label">SELECT YOUR SESSION · 5–60 MIN</div>
+  <div class="duration" id="durations">
+   <button data-min="5">05</button><button data-min="10">10</button><button data-min="15">15</button><button data-min="20">20</button><button data-min="25" class="active">25</button><button data-min="30">30</button><button data-min="45">45</button><button data-min="60">60</button>
+  </div>
+  <div class="actions"><button class="btn primary" id="startBtn">▶ START</button><button class="btn secondary" id="resetBtn">↺ RESET</button></div>
+ </section>
+ <aside class="side">
+  <section class="panel">
+   <div class="panel-head"><h2>02 / YOUR RUN</h2><span class="tag">LOCAL SAVE</span></div>
+   <div class="stats"><div class="stat"><strong id="todayCount">0</strong><span>SESSIONS TODAY</span></div><div class="stat"><strong id="todayMins">0</strong><span>MINUTES TODAY</span></div><div class="stat"><strong id="totalCount">0</strong><span>ALL SESSIONS</span></div><div class="stat"><strong id="totalHours">0.0</strong><span>HOURS BANKED</span></div></div>
+   <p class="note">Every completed session earns a place in your local arcade log.</p>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>03 / NEXT LEVEL</h2><span class="tag">TODAY</span></div>
+   <div class="mission"><span>Daily target</span><strong>4 sessions</strong></div>
+   <div style="height:7px;background:#111923;border:1px solid #3c4a57;margin:12px 0 8px"><div id="targetBar" style="height:100%;width:0;background:var(--lime);transition:width .3s"></div></div>
+   <div class="mission"><span id="targetText">0 / 4 cleared</span><span id="targetPct">0%</span></div>
+   <p class="note">Small wins stack up. Keep showing up.</p>
+  </section>
+  <section class="panel history-panel">
+   <div class="panel-head"><h2>04 / SESSION LOG</h2><button class="tag" id="clearHistory" style="background:none;border:0;color:var(--muted)">CLEAR</button></div>
+   <div class="history-list" id="historyList"><div class="empty">No sessions yet. Your first run starts here.</div></div>
+  </section>
+ </aside>
+</div>
+<div class="footer">A LITTLE FOCUS GOES A LONG WAY · <b>PRESS START WHEN READY</b></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const STORAGE='study-arcade-sessions-v1';
+ let duration=25*60,remaining=duration,interval=null,running=false,mode='study',startedAt=null;
+ let sessions=[];
+ try{sessions=JSON.parse(localStorage.getItem(STORAGE)||'[]');if(!Array.isArray(sessions))sessions=[]}catch{sessions=[]}
+ const circumference=2*Math.PI*100;
+ $('arc').style.strokeDasharray=circumference;
+ function dateKey(d){return new Date(d).toLocaleDateString('en-CA')}
+ function fmt(sec){const m=Math.floor(sec/60),s=sec%60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+ function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+ function render(){
+  $('clock').textContent=fmt(remaining);
+  $('clockCaption').textContent=mode==='study'?'TIME TO FOCUS':'TIME TO RESET';
+  $('arc').style.strokeDashoffset=circumference*(1-remaining/duration);
+  $('startBtn').textContent=running?'Ⅱ PAUSE':'▶ '+(remaining<duration?'RESUME':'START');
+  $('status').textContent=running?'● IN SESSION':remaining<duration?'● PAUSED':'● READY TO PLAY';
+  $('status').style.color=running?'var(--orange)':'var(--lime)';
+  document.title=fmt(remaining)+' — Study Arcade';
+ }
+ function save(){try{localStorage.setItem(STORAGE,JSON.stringify(sessions))}catch{notify('Could not save: device storage is full.')}}
+ function stats(){
+  const today=sessions.filter(s=>dateKey(s.at)===dateKey(Date.now())&&s.mode==='study');
+  $('todayCount').textContent=today.length;
+  $('todayMins').textContent=today.reduce((a,s)=>a+s.minutes,0);
+  const study=sessions.filter(s=>s.mode==='study');
+  $('totalCount').textContent=study.length;
+  $('totalHours').textContent=(study.reduce((a,s)=>a+s.minutes,0)/60).toFixed(1);
+  const pct=Math.min(100,Math.round(today.length/4*100));
+  $('targetBar').style.width=pct+'%';$('targetText').textContent=Math.min(today.length,4)+' / 4 cleared';$('targetPct').textContent=pct+'%';
+  const list=$('historyList');list.innerHTML='';
+  if(!sessions.length){list.innerHTML='<div class="empty">No sessions yet. Your first run starts here.</div>';return}
+  sessions.slice().reverse().slice(0,30).forEach(s=>{
+   const d=new Date(s.at);const el=document.createElement('div');el.className='entry';
+   const left=document.createElement('div');const b=document.createElement('b');b.textContent=s.mode==='study'?'FOCUS':'BREAK';const sub=document.createElement('span');sub.textContent=' · '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});left.append(b,sub);
+   const right=document.createElement('b');right.textContent=s.minutes+' MIN';right.style.color=s.mode==='study'?'var(--lime)':'var(--cyan)';el.append(left,right);list.append(el);
+  });
+ }
+ function stop(){if(interval){clearInterval(interval);interval=null}running=false;render()}
+ function complete(){stop();if(mode==='study'||mode==='break'){sessions.push({at:Date.now(),minutes:Math.round(duration/60),mode});save();stats()}notify(mode==='study'?'SESSION CLEAR! NICE WORK.':'BREAK COMPLETE. BACK TO IT WHEN READY.');try{if('Notification'in window&&Notification.permission==='granted')new Notification('Study Arcade',{body:mode==='study'?'Focus session complete. Take a breath.':'Break complete. Ready for another round?'})}catch{}}
+ function tick(){remaining=Math.max(0,remaining-1);render();if(remaining<=0)complete()}
+ function pause(){if(!running)return;stop();notify('Session paused. Pick it up when ready.')}
+ function start(){if(running){pause();return}running=true;render();interval=setInterval(tick,1000)}
+ function reset(){stop();remaining=duration;render()}
+ function setDuration(min){if(running)return;duration=min*60;remaining=duration;document.querySelectorAll('[data-min]').forEach(b=>b.classList.toggle('active',Number(b.dataset.min)===min));render()}
+ function setMode(next){if(running)stop();mode=next;document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('active',b.id===(next==='study'?'studyMode':'breakMode')));document.querySelectorAll('[data-min]').forEach(b=>b.classList.remove('active'));duration=(next==='study'?25:5)*60;remaining=duration;if(next==='study')document.querySelector('[data-min="25"]').classList.add('active');render()}
+ $('startBtn').addEventListener('click',start);$('resetBtn').addEventListener('click',reset);
+ $('durations').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(b)setDuration(Number(b.dataset.min))});
+ $('studyMode').addEventListener('click',()=>setMode('study'));$('breakMode').addEventListener('click',()=>setMode('break'));
+ $('clearHistory').addEventListener('click',()=>{if(!sessions.length)return;if(confirm('Clear all saved session history on this device?')){sessions=[];save();stats();notify('Session log cleared.')}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running&&startedAt){/* interval continues while tab is hidden */}});
+ if('Notification'in window&&Notification.permission==='default'){} 
+ stats();render();
+})();
+</script>
+</body></html>
